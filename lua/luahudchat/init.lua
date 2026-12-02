@@ -44,17 +44,17 @@ CHAT_TEXT_COLOR_HEXCODE = 7			-- Reads the color from the next six characters
 CHAT_TEXT_COLOR_HEXCODE_ALPHA = 8	-- Reads the color and alpha from the next eight characters
 CHAT_TEXT_COLOR_MAX = 9
 
---local COLOR_CHAT_DARKGREEN = Color(64, 255, 64, 255)
---local COLOR_CHAT_GREEN = Color(153, 255, 153, 255)
---local COLOR_CHAT_YELLOW = Color(255, 178, 0, 255)
+LuaHudChat._COLOR_CHAT_DARKGREEN = Color(64, 255, 64, 255)
+LuaHudChat._COLOR_CHAT_GREEN = Color(153, 255, 153, 255)
+LuaHudChat._COLOR_CHAT_YELLOW = Color(255, 178, 0, 255)
 
-local COLOR_CHAT_DEFAULT = Color(150, 210, 255, 255)	-- 0xFFFFD296
-local COLOR_CHAT_SERVERMSG = Color(150, 210, 255, 255)	-- 0xFFFFD296
-local COLOR_CHAT_JOINLEAVE = Color(160, 255, 160, 255)	-- 0xFFA0FFA0
-local COLOR_CHAT_NAMECHANGE = Color(240, 190, 80, 255)	-- 0xFF50BEF0
+LuaHudChat._COLOR_CHAT_DEFAULT = Color(150, 210, 255, 255)	-- 0xFFFFD296
+LuaHudChat._COLOR_CHAT_SERVERMSG = Color(150, 210, 255, 255)	-- 0xFFFFD296
+LuaHudChat._COLOR_CHAT_JOINLEAVE = Color(160, 255, 160, 255)	-- 0xFFA0FFA0
+LuaHudChat._COLOR_CHAT_NAMECHANGE = Color(240, 190, 80, 255)	-- 0xFF50BEF0
 
-local COLOR_CHAT_WHITE = Color(250, 250, 250, 255)		-- 0xFFFAFAFA
-local COLOR_CHAT_GRAY = Color(210, 210, 210, 255)		-- 0xFFD2D2D2
+LuaHudChat._COLOR_CHAT_WHITE = Color(250, 250, 250, 255)		-- 0xFFFAFAFA
+LuaHudChat._COLOR_CHAT_GRAY = Color(210, 210, 210, 255)		-- 0xFFD2D2D2
 
 --local COLOR_CHAT_DEAD = Color(255, 30, 40, 255)
 --local COLOR_CHAT_TEAM = Color(30, 160, 40, 255)
@@ -356,7 +356,7 @@ function chat.AddText(...)
 		local saytextFadeTime = hud_saytext_time:GetFloat()
 		local history = LuaChatPanel:GetChatHistory()
 
-		local r, g, b = COLOR_CHAT_DEFAULT:Unpack()
+		local r, g, b = LuaHudChat._COLOR_CHAT_DEFAULT:Unpack()
 		history:InsertColorChange(r,g,b, 255)
 
 		local nvargs = select("#", ...)
@@ -397,7 +397,7 @@ function chat.AddText(...)
 			elseif isentity(v) then
 				if v:IsPlayer() then
 					local color = hook.Run("GetTeamColor", v)
-					color = color or COLOR_CHAT_DEFAULT
+					color = color or LuaHudChat._COLOR_CHAT_DEFAULT
 					history:AppendPlayerText(v:Nick(), v:SteamID64(), color, saytextFadeTime)
 					history:InsertColorChange(r,g,b, 255)
 				else
@@ -497,7 +497,7 @@ hook.Add("player_changename", "LuaHudChat", function(data) -- i dont like this o
 	end
 
 	local saytextFadeTime = hud_saytext_time:GetFloat()
-	local r, g, b = COLOR_CHAT_NAMECHANGE:Unpack()
+	local r, g, b = LuaHudChat._COLOR_CHAT_NAMECHANGE:Unpack()
 	if firstStart > 1 then
 		history:InsertColorChange(r, g, b, 255)
 		history:AppendText(string.sub(text, 1, firstStart - 1))
@@ -505,13 +505,13 @@ hook.Add("player_changename", "LuaHudChat", function(data) -- i dont like this o
 	end
 
 	local steamID64 = ply:SteamID64()
-	history:AppendPlayerText(firstText, steamID64, COLOR_CHAT_NAMECHANGE, saytextFadeTime)
+	history:AppendPlayerText(firstText, steamID64, LuaHudChat._COLOR_CHAT_NAMECHANGE, saytextFadeTime)
 
 	history:InsertColorChange(r, g, b, 255)
 	history:AppendText(string.sub(text, firstEnd + 1, secondStart - 1))
 	history:InsertFade(saytextFadeTime, LuaHudChat._CHAT_HISTORY_IDLE_FADE_TIME)
 
-	history:AppendPlayerText(secondText, steamID64, COLOR_CHAT_NAMECHANGE, saytextFadeTime)
+	history:AppendPlayerText(secondText, steamID64, LuaHudChat._COLOR_CHAT_NAMECHANGE, saytextFadeTime)
 
 	history:InsertColorChange(r, g, b, 255)
 	history:AppendText(string.sub(text, secondEnd + 1) .. "\n")
@@ -536,7 +536,7 @@ hook.Add("player_connect_client", "LuaHudChat", function(data)
 	end
 
 	local saytextFadeTime = hud_saytext_time:GetFloat()
-	local r, g, b = COLOR_CHAT_JOINLEAVE:Unpack()
+	local r, g, b = LuaHudChat._COLOR_CHAT_JOINLEAVE:Unpack()
 	if nameStart > 1 then
 		history:InsertColorChange(r, g, b, 255)
 		history:AppendText(string.sub(text, 1, nameStart - 1))
@@ -544,7 +544,7 @@ hook.Add("player_connect_client", "LuaHudChat", function(data)
 	end
 
 	local ply = Player(data.userid)
-	history:AppendPlayerText(data.name, util.SteamIDTo64(data.networkid), COLOR_CHAT_JOINLEAVE, saytextFadeTime)
+	history:AppendPlayerText(data.name, util.SteamIDTo64(data.networkid), LuaHudChat._COLOR_CHAT_JOINLEAVE, saytextFadeTime)
 
 	history:InsertColorChange(r, g, b, 255)
 	history:AppendText(string.sub(text, nameEnd + 1) .. "\n")
@@ -569,7 +569,7 @@ hook.Add("player_disconnect", "LuaHudChat", function(data)
 	end
 
 	local saytextFadeTime = hud_saytext_time:GetFloat()
-	local r, g, b = COLOR_CHAT_JOINLEAVE:Unpack()
+	local r, g, b = LuaHudChat._COLOR_CHAT_JOINLEAVE:Unpack()
 
 	if nameStart > 1 then
 		history:InsertColorChange(r, g, b, 255)
@@ -578,7 +578,7 @@ hook.Add("player_disconnect", "LuaHudChat", function(data)
 	end
 
 	local ply = Player(data.userid)
-	history:AppendPlayerText(data.name, util.SteamIDTo64(data.networkid), COLOR_CHAT_JOINLEAVE, saytextFadeTime)
+	history:AppendPlayerText(data.name, util.SteamIDTo64(data.networkid), LuaHudChat._COLOR_CHAT_JOINLEAVE, saytextFadeTime)
 
 	history:InsertColorChange(r, g, b, 255)
 	history:AppendText(string.sub(text, nameEnd + 1) .. "\n")
