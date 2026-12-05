@@ -63,11 +63,13 @@ local function TextInput_OnKeyCode(self, keycode)
             if #text > 0 then
                 self:AddHistory(text)
             end
+            self.HistoryPos = 0
             hudChat:Send()
             hudChat:StopMessageMode(self)
             return true
         end
     elseif keycode == KEY_ESCAPE then
+        self.HistoryPos = 0
         hudChat:StopMessageMode(self)
     elseif keycode == KEY_TAB then
         if hudChat:IsValid() then
