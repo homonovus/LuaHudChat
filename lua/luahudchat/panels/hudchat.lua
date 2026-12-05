@@ -79,6 +79,15 @@ function PANEL:Init()
         --self.m_FilterPanel:SetVisible(true)
     end
 
+    -- todo: cvar
+    self.m_KeyStateLabel = vgui.Create("DLabel", self, "KeyStateLabel")
+    self.m_KeyStateLabel:SetPos(ScreenScaleH(10), ScreenScaleH(2))
+    self.m_KeyStateLabel:SetSize(ScreenScaleH(300), ScreenScaleH(12))
+    self.m_KeyStateLabel:SetFont("Default_HL2")
+    self.m_KeyStateLabel:SetText("[CTRL+ALT]")
+    self.m_KeyStateLabel:SetContentAlignment(7)
+
+
     self.m_ChatHistory = vgui.Create("LuaHudChatHistory", self, "HudChatHistory")
     if LuaHudChat.ChatHistorySettings then
         local x, y = ScreenScaleH(LuaHudChat.ChatHistorySettings:GetInt("xpos", 10)), ScreenScaleH(LuaHudChat.ChatHistorySettings:GetInt("ypos", 10))
@@ -396,21 +405,22 @@ function PANEL:FadeChatHistory()
             if self:IsMouseInputEnabled() then
                 -- fade in
                 history:SetBGColor(0,0,0, LuaHudChat._CHAT_HISTORY_ALPHA - alpha)
+                bgColor.a = LuaHudChat._CHAT_HISTORY_ALPHA - alpha
+                self:SetBGColor(bgColor)
 
+                local alphaValue = (LuaHudChat._CHAT_HISTORY_ALPHA*2) - alpha
                 if scrollbar and scrollbar:IsValid() then
                     if scrollbar_fadein:GetBool() then
-                        scrollbar:SetAlpha((LuaHudChat._CHAT_HISTORY_ALPHA*2) - alpha)
+                        scrollbar:SetAlpha(alphaValue)
                     else
                         scrollbar:SetAlpha(255)
                     end
                 end
 
-                bgColor.a = LuaHudChat._CHAT_HISTORY_ALPHA - alpha
-                self:SetBGColor(bgColor)
-
-                promptPanel:SetAlpha((LuaHudChat._CHAT_HISTORY_ALPHA*2) - alpha)
-                inputPanel:SetAlpha((LuaHudChat._CHAT_HISTORY_ALPHA*2) - alpha)
-                self.m_FiltersButton:SetAlpha((LuaHudChat._CHAT_HISTORY_ALPHA*2) - alpha)
+                promptPanel:SetAlpha(alphaValue)
+                inputPanel:SetAlpha(alphaValue)
+                self.m_FiltersButton:SetAlpha(alphaValue)
+                self.m_KeyStateLabel:SetAlpha(alphaValue)
             else
                 -- fade out
                 history:SetBGColor(0,0,0, alpha)
@@ -429,6 +439,7 @@ function PANEL:FadeChatHistory()
                 promptPanel:SetAlpha(alpha)
                 inputPanel:SetAlpha(alpha)
                 self.m_FiltersButton:SetAlpha(alpha)
+                self.m_KeyStateLabel:SetAlpha(alpha)
             end
         end
     end
@@ -506,6 +517,24 @@ function PANEL:Think()
     --end
 
     self:FadeChatHistory()
+
+    -- TODO: cvar
+    local keyStateLabel = self.m_KeyStateLabel
+    if keyStateLabel and keyStateLabel:IsValid() then
+        local ctrl = input.IsKeyDown(KEY_LCONTROL) or input.IsKeyDown(KEY_RCONTROL)
+        local alt = input.IsKeyDown(KEY_LALT) or input.IsKeyDown(KEY_RALT)
+        local text = ""
+
+        if ctrl and alt then
+            text = "[CTRL+ALT]"
+        elseif ctrl then
+            text = "[CTRL]"
+        elseif alt then
+            text = "[ALT]"
+        end
+
+        keyStateLabel:SetText(text)
+    end
 end
 
 function PANEL:Paint(w, h)
