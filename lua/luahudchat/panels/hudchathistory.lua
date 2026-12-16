@@ -204,7 +204,11 @@ function PANEL:OnTextClicked(id)
             SetClipboardText(sid64)
         end)
         menu:AddOption("View Profile", function()
-            gui.OpenURL(string.format("https://steamcommunity.com/profiles/%s", sid64))
+            if ply and --[[@cast ply Player]] ply:IsValid() then
+                ply:ShowProfile()
+            else
+                gui.OpenURL(string.format("https://steamcommunity.com/profiles/%s", sid64))
+            end
         end)
         menu:Open(x, y)
 
