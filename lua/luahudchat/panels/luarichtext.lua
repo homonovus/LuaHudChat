@@ -226,8 +226,8 @@ do
 		if LuaHudChat.Borders["ScrollBarSliderBorder"] then
 			LuaHudChat.PaintBorder("ScrollBarSliderBorder", 0, 0, w, h)
 		else
-			local borderName = LuaHudChat.SchemeBorders:GetString("ButtonBorder", "RaisedBorder")
-			LuaHudChat.PaintBorder(borderName, 0, 0, w, h)
+			--local borderName = LuaHudChat.SchemeBorders:GetString("ButtonBorder", "RaisedBorder")
+			LuaHudChat.PaintBorder("DepressedBorder", 0, 0, w, h)
 		end
 	end
 	local function ScrollPanel_PerformLayout(self)
@@ -1652,11 +1652,13 @@ do
 		local numLines = #self.m_LineBreaks
 		local oldVisible = scrollbar:IsVisible()
 
+		scrollbar:SetUp(tall, numLines * lh)
+		scrollbar:SetEnabled(true)
+		scrollbar:SetVisible(oldVisible)
+
 		if numLines <= displayLines then
 			-- disable the scrollbar
-			scrollbar:SetUp(tall, numLines * lh)
-			scrollbar:SetEnabled(false)
-			scrollbar:SetVisible(false)
+			scrollbar.btnGrip:SetVisible(false)
 
 			if self.m_bUnusedScrollbarInvis then
 				self:SetVerticalScrollbarEnabled(false)
@@ -1666,10 +1668,7 @@ do
 				self:SetVerticalScrollbarEnabled(true)
 			end
 
-			-- set the scrollbars range
-			scrollbar:SetUp(tall, numLines * lh)
-			scrollbar:SetEnabled(true)
-			scrollbar:SetVisible(oldVisible)
+			scrollbar.btnGrip:SetVisible(true)
 
 			if bCurrentlyAtEnd then
 				scrollbar:SetScroll(numLines * lh)
