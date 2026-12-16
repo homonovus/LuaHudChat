@@ -2,7 +2,8 @@ local KeyValuesHelper = include("luahudchat/classes/keyvalues.lua")
 
 LuaHudChat = LuaHudChat or {}
 
-local text_clickable = CreateConVar("hud_saytext_clickable", "1", FCVAR_ARCHIVE, "Allows portions of text in chat to be clicked")
+local text_clickable = CreateConVar("hud_saytext_clickable", "1", FCVAR_ARCHIVE,
+	"Allows portions of text in chat to be clicked")
 
 include("panels/luarichtext.lua")
 include("panels/hudchathistory.lua")
@@ -39,22 +40,22 @@ CHAT_TEXT_COLOR_USEOLDCOLORS = 2
 CHAT_TEXT_COLOR_PLAYERNAME = 3
 CHAT_TEXT_COLOR_LOCATION = 4
 CHAT_TEXT_COLOR_ACHIEVEMENT = 5
-CHAT_TEXT_COLOR_CUSTOM = 6			-- Will use the most recently SetCustomColor()
-CHAT_TEXT_COLOR_HEXCODE = 7			-- Reads the color from the next six characters
-CHAT_TEXT_COLOR_HEXCODE_ALPHA = 8	-- Reads the color and alpha from the next eight characters
+CHAT_TEXT_COLOR_CUSTOM = 6 -- Will use the most recently SetCustomColor()
+CHAT_TEXT_COLOR_HEXCODE = 7 -- Reads the color from the next six characters
+CHAT_TEXT_COLOR_HEXCODE_ALPHA = 8 -- Reads the color and alpha from the next eight characters
 CHAT_TEXT_COLOR_MAX = 9
 
 LuaHudChat._COLOR_CHAT_DARKGREEN = Color(64, 255, 64, 255)
 LuaHudChat._COLOR_CHAT_GREEN = Color(153, 255, 153, 255)
 LuaHudChat._COLOR_CHAT_YELLOW = Color(255, 178, 0, 255)
 
-LuaHudChat._COLOR_CHAT_DEFAULT = Color(150, 210, 255, 255)	-- 0xFFFFD296
-LuaHudChat._COLOR_CHAT_SERVERMSG = Color(150, 210, 255, 255)	-- 0xFFFFD296
-LuaHudChat._COLOR_CHAT_JOINLEAVE = Color(160, 255, 160, 255)	-- 0xFFA0FFA0
-LuaHudChat._COLOR_CHAT_NAMECHANGE = Color(240, 190, 80, 255)	-- 0xFF50BEF0
+LuaHudChat._COLOR_CHAT_DEFAULT = Color(150, 210, 255, 255) -- 0xFFFFD296
+LuaHudChat._COLOR_CHAT_SERVERMSG = Color(150, 210, 255, 255) -- 0xFFFFD296
+LuaHudChat._COLOR_CHAT_JOINLEAVE = Color(160, 255, 160, 255) -- 0xFFA0FFA0
+LuaHudChat._COLOR_CHAT_NAMECHANGE = Color(240, 190, 80, 255) -- 0xFF50BEF0
 
-LuaHudChat._COLOR_CHAT_WHITE = Color(250, 250, 250, 255)		-- 0xFFFAFAFA
-LuaHudChat._COLOR_CHAT_GRAY = Color(210, 210, 210, 255)		-- 0xFFD2D2D2
+LuaHudChat._COLOR_CHAT_WHITE = Color(250, 250, 250, 255) -- 0xFFFAFAFA
+LuaHudChat._COLOR_CHAT_GRAY = Color(210, 210, 210, 255) -- 0xFFD2D2D2
 
 --local COLOR_CHAT_DEAD = Color(255, 30, 40, 255)
 --local COLOR_CHAT_TEAM = Color(30, 160, 40, 255)
@@ -102,33 +103,33 @@ surface.CreateFont("ChatFont_Underline", { -- "ChatFont" "4"
 })
 
 surface.CreateFont("Default_HL2", {
-    font = "Verdana",
-    extended = false,
-    size = 16,
-    weight = 0,
-    antialias = true,
+	font = "Verdana",
+	extended = false,
+	size = 16,
+	weight = 0,
+	antialias = true,
 })
 
 --surface.CreateFont("Marlett_ScrollBar", {
---    font = "Marlett",
---    extended = true,
---    size = 17,
---    weight = 0,
---    antialias = false,
+--	font = "Marlett",
+--	extended = true,
+--	size = 17,
+--	weight = 0,
+--	antialias = false,
 --})
 
-CHAT_FILTER_NONE		= 0
-CHAT_FILTER_JOINLEAVE	= 0x1
-CHAT_FILTER_NAMECHANGE	= 0x2
-CHAT_FILTER_PUBLICCHAT	= 0x4
-CHAT_FILTER_SERVERMSG	= 0x8
-CHAT_FILTER_TEAMCHANGE	= 0x10
-CHAT_FILTER_ACHIEVEMENT	= 0x20
-CHAT_FILTER_PROFANITY	= 0x40
+CHAT_FILTER_NONE = 0
+CHAT_FILTER_JOINLEAVE = 0x1
+CHAT_FILTER_NAMECHANGE = 0x2
+CHAT_FILTER_PUBLICCHAT = 0x4
+CHAT_FILTER_SERVERMSG = 0x8
+CHAT_FILTER_TEAMCHANGE = 0x10
+CHAT_FILTER_ACHIEVEMENT = 0x20
+CHAT_FILTER_PROFANITY = 0x40
 
-MESSAGEMODE_NONE		= 0
-MESSAGEMODE_SAY			= 1
-MESSAGEMODE_SAY_TEAM	= 2
+MESSAGEMODE_NONE = 0
+MESSAGEMODE_SAY = 1
+MESSAGEMODE_SAY_TEAM = 2
 
 function LuaHudChat.GetSchemeColor(input, defaultColor)
 	if isstring(input) then
@@ -136,7 +137,7 @@ function LuaHudChat.GetSchemeColor(input, defaultColor)
 		if not color then
 			color = LuaHudChat.SchemeColors:GetString(input)
 		else
-			local r,g,b,a = string.match(color, "(%d+)%s*(%d+)%s*(%d+)%s*(%d*)")
+			local r, g, b, a = string.match(color, "(%d+)%s*(%d+)%s*(%d+)%s*(%d*)")
 			if r and g and b then
 				return Color(tonumber(r), tonumber(g), tonumber(b), tonumber(a) or 255)
 			end
@@ -158,96 +159,96 @@ function LuaHudChat.GetSchemeColor(input, defaultColor)
 end
 
 local function ParseSideSettings(border, side, data)
-    if not data then return end
+	if not data then return end
 
-    side.lines = {}
+	side.lines = {}
 
-    local index = 1
-    for _, kv in data:IterSubKeys() do
-        local line = {}
+	local index = 1
+	for _, kv in data:IterSubKeys() do
+		local line = {}
 
-        -- this is the color name, get that from the color table
-        local col = kv:GetString("color")
-        line.col = LuaHudChat.GetSchemeColor(col, Color(0,0,0,0))
+		-- this is the color name, get that from the color table
+		local col = kv:GetString("color")
+		line.col = LuaHudChat.GetSchemeColor(col, Color(0, 0, 0, 0))
 
 
-        col = kv:GetString("offset")
-        if col then
-            col = string.Split(col, " ")
-            local Start, End = 0, 0
-            Start = tonumber(col[1]) or Start
-            End = tonumber(col[2]) or End
-            line.startOffset = Start
-            line.endOffset = End
-        end
+		col = kv:GetString("offset")
+		if col then
+			col = string.Split(col, " ")
+			local Start, End = 0, 0
+			Start = tonumber(col[1]) or Start
+			End = tonumber(col[2]) or End
+			line.startOffset = Start
+			line.endOffset = End
+		end
 
-        side.lines[index] = line
-        index = index + 1
-    end
+		side.lines[index] = line
+		index = index + 1
+	end
 end
 
 LuaHudChat.Borders = {}
 for name, data in LuaHudChat.SchemeBorders:IterSubKeys() do
-    local border = {
-        sides = {
-            left = {},
-            top = {},
-            right = {},
-            bottom = {},
-        },
-        backgroundType = data:GetInt("backgroundtype"),
-    }
+	local border = {
+		sides = {
+			left = {},
+			top = {},
+			right = {},
+			bottom = {},
+		},
+		backgroundType = data:GetInt("backgroundtype"),
+	}
 
-    local insetLeft,insetTop,insetRight,insetBottom = 0,0,0,0
-    local insetString = data:GetString("inset", "0 0 0 0")
+	local insetLeft, insetTop, insetRight, insetBottom = 0, 0, 0, 0
+	local insetString = data:GetString("inset", "0 0 0 0")
 
-    local insetValues = string.Split(insetString, " ")
-    insetLeft = tonumber(insetValues[1]) or insetLeft
-    insetTop = tonumber(insetValues[2]) or insetTop
-    insetRight = tonumber(insetValues[3]) or insetRight
-    insetBottom = tonumber(insetValues[4]) or insetBottom
+	local insetValues = string.Split(insetString, " ")
+	insetLeft = tonumber(insetValues[1]) or insetLeft
+	insetTop = tonumber(insetValues[2]) or insetTop
+	insetRight = tonumber(insetValues[3]) or insetRight
+	insetBottom = tonumber(insetValues[4]) or insetBottom
 
-    border.insetLeft = insetLeft
-    border.insetTop = insetTop
-    border.insetRight = insetRight
-    border.insetBottom = insetBottom
+	border.insetLeft = insetLeft
+	border.insetTop = insetTop
+	border.insetRight = insetRight
+	border.insetBottom = insetBottom
 
-    ParseSideSettings(border, border.sides.left, data:GetSubKey("Left"))
-    ParseSideSettings(border, border.sides.top, data:GetSubKey("Top"))
-    ParseSideSettings(border, border.sides.right, data:GetSubKey("Right"))
-    ParseSideSettings(border, border.sides.bottom, data:GetSubKey("Bottom"))
+	ParseSideSettings(border, border.sides.left, data:GetSubKey("Left"))
+	ParseSideSettings(border, border.sides.top, data:GetSubKey("Top"))
+	ParseSideSettings(border, border.sides.right, data:GetSubKey("Right"))
+	ParseSideSettings(border, border.sides.bottom, data:GetSubKey("Bottom"))
 
-    LuaHudChat.Borders[name] = border
+	LuaHudChat.Borders[name] = border
 end
 
-function LuaHudChat.PaintBorder(borderName, x,y, w,h)
-    local border = LuaHudChat.Borders[borderName]
+function LuaHudChat.PaintBorder(borderName, x, y, w, h)
+	local border = LuaHudChat.Borders[borderName]
 
-    for i, line in ipairs(border.sides.left.lines) do
-        i = i - 1
-        -- breakside??
-        surface.SetDrawColor(line.col)
-        surface.DrawRect(x + i, y + line.startOffset, x + i + 1, h - line.endOffset)
-    end
+	for i, line in ipairs(border.sides.left.lines) do
+		i = i - 1
+		-- breakside??
+		surface.SetDrawColor(line.col)
+		surface.DrawRect(x + i, y + line.startOffset, x + i + 1, h - line.endOffset)
+	end
 
-    for i, line in ipairs(border.sides.top.lines) do
-        i = i - 1
-        -- breakside??
-        surface.SetDrawColor(line.col)
-        surface.DrawRect(x + line.startOffset, y + i, w - line.endOffset, y + i + 1)
-    end
+	for i, line in ipairs(border.sides.top.lines) do
+		i = i - 1
+		-- breakside??
+		surface.SetDrawColor(line.col)
+		surface.DrawRect(x + line.startOffset, y + i, w - line.endOffset, y + i + 1)
+	end
 
-    for i, line in ipairs(border.sides.right.lines) do
-        i = i - 1
-        surface.SetDrawColor(line.col)
-        surface.DrawRect(w - (i+1), y + line.startOffset, i + 1, h - line.endOffset)
-    end
+	for i, line in ipairs(border.sides.right.lines) do
+		i = i - 1
+		surface.SetDrawColor(line.col)
+		surface.DrawRect(w - (i + 1), y + line.startOffset, i + 1, h - line.endOffset)
+	end
 
-    for i, line in ipairs(border.sides.bottom.lines) do
-        i = i - 1
-        surface.SetDrawColor(line.col)
-        surface.DrawRect(x + line.startOffset, h - (i+1), w - line.endOffset, i + 1)
-    end
+	for i, line in ipairs(border.sides.bottom.lines) do
+		i = i - 1
+		surface.SetDrawColor(line.col)
+		surface.DrawRect(x + line.startOffset, h - (i + 1), w - line.endOffset, i + 1)
+	end
 end
 
 local autorefresh_recreate = false
@@ -357,7 +358,7 @@ function chat.AddText(...)
 		local history = LuaChatPanel:GetChatHistory()
 
 		local r, g, b = LuaHudChat._COLOR_CHAT_DEFAULT:Unpack()
-		history:InsertColorChange(r,g,b, 255)
+		history:InsertColorChange(r, g, b, 255)
 
 		local nvargs = select("#", ...)
 		for i = 1, nvargs do
@@ -379,7 +380,7 @@ function chat.AddText(...)
 						history:AppendText(string.sub(str, 1, i1 - 1))
 						history:InsertFade(saytextFadeTime, LuaHudChat._CHAT_HISTORY_IDLE_FADE_TIME)
 
-						history:InsertClickableTextStart("Model:"..modelPath)
+						history:InsertClickableTextStart("Model:" .. modelPath)
 						history:AppendText(modelPath)
 						history:InsertFade(saytextFadeTime, LuaHudChat._CHAT_HISTORY_IDLE_FADE_TIME)
 						history:InsertClickableTextEnd()
@@ -399,7 +400,7 @@ function chat.AddText(...)
 					local color = hook.Run("GetTeamColor", v)
 					color = color or LuaHudChat._COLOR_CHAT_DEFAULT
 					history:AppendPlayerText(v:Nick(), v:SteamID64(), color, saytextFadeTime)
-					history:InsertColorChange(r,g,b, 255)
+					history:InsertColorChange(r, g, b, 255)
 				else
 					local str = v:IsValid() and v:GetClass() or "NULL"
 					history:AppendText(str)
@@ -454,7 +455,8 @@ hook.Add("server_cvar", "LuaHudChat", function(data)
 	local chatPanel = LuaChatPanel
 	if not (chatPanel and chatPanel:IsValid()) then return end
 
-	local text = LuaHudChat.ConstructStringReplace(language.GetPhrase("#game_server_cvar_changed"), data.cvarname, data.cvarvalue)
+	local text = LuaHudChat.ConstructStringReplace(language.GetPhrase("#game_server_cvar_changed"), data.cvarname,
+		data.cvarvalue)
 
 	local suppress = hook.Call("ChatText", nil, 0, "Console", text, "servermsg")
 	if suppress == true then return end
@@ -595,7 +597,7 @@ hook.Add("achievement_earned", "LuaHudChat", function(data)
 	local player = Player(data.player)
 	if not (player and player:IsValid() and player:IsPlayer()) then return end
 
-	local playerName = IsValid(player) and player:Nick() or "unconnected" 
+	local playerName = IsValid(player) and player:Nick() or "unconnected"
 	local text = LuaHudChat.ConstructStringReplace(language.GetPhrase("#achievement_earned"), playerName, achievements.GetName(data.achievement))
 	chatPanel:PrintF(CHAT_FILTER_ACHIEVEMENT, text)
 end)

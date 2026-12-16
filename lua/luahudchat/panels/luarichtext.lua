@@ -147,7 +147,7 @@ do
 	---select[2] is the offset in the text to where the cursor is currently
 	---select[1] is the offset to where the cursor was dragged to. or -1 if no drag.
 	---@type integer[]
-	PANEL._select = { 0, 0 }
+	PANEL._select = {0, 0}
 	PANEL._pixelsIndent = 0
 	---max number of chars that can be in the text buffer
 	PANEL._maxCharCount = 0
@@ -278,7 +278,7 @@ do
 			self._cursorPos = 1
 			self._mouseSelection = false
 			self._mouseDragSelection = false
-			self._select = { 0, 0 }
+			self._select = {0, 0}
 			self._pixelsIndent = 0
 			self._maxCharCount = 0
 			self._font = ""
@@ -360,7 +360,7 @@ do
 		scrollbar.Think = function(scroll)
 			local direction = 0
 
-			if scroll.btnUp:IsDown() then    -- top button is down
+			if scroll.btnUp:IsDown() then -- top button is down
 				direction = -1
 			elseif scroll.btnDown:IsDown() then -- bottom button is down
 				direction = 1
@@ -421,7 +421,7 @@ do
 		self.m_pInterior = vgui.Create("LuaRichTextInterior", self)
 
 		-- a 0 for _select[1] means that the selection is empty
-		self._select = { 0, 0 }
+		self._select = {0, 0}
 		self.m_pEditMenu = NULL
 
 		self:SetCursor("beam")
@@ -457,7 +457,7 @@ do
 			textStreamIndex = 1,
 			textClickable = false,
 		}
-		self.m_FormatStream = { stream }
+		self.m_FormatStream = {stream}
 
 		self.m_bResetFades = false
 		self.m_bInteractive = true
@@ -485,10 +485,10 @@ do
 		self.m_hFontUnderline = "DefaultUnderline"
 
 		-- FIXME: parse scheme file
-		self:SetFGColor(221, 221, 221, 255)                    -- RichText.TextColor = Offwhite
-		self:SetBGColor(0, 0, 0, 128)                          -- RichText.BgColor = TransparentBlack
+		self:SetFGColor(221, 221, 221, 255) -- RichText.TextColor = Offwhite
+		self:SetBGColor(0, 0, 0, 128) -- RichText.BgColor = TransparentBlack
 		self._selectionTextColor:SetUnpacked(255, 255, 255, 255) -- RichText.SelectedTextColor = White
-		self._selectionColor:SetUnpacked(0, 168, 255, 204)     -- RichText.SelectedBgColor = "0 168 255 204"
+		self._selectionColor:SetUnpacked(0, 168, 255, 204) -- RichText.SelectedBgColor = "0 168 255 204"
 
 		--if #pScheme:GetString("RichText.InsetX") > 0 then
 		--	self:SetDrawOffsets(pScheme:GetInt("RichText.InsetX"), pScheme:GetInt("RichText.InsetY"))
@@ -510,7 +510,7 @@ do
 		end
 		-- Replace default format color if the stream is empty and the color is the default ( or the previous FgColor )
 		if #self.m_FormatStream == 1 and
-				(self.m_FormatStream[1].color == self._defaultTextColor or self.m_FormatStream[1].color == self._fgColor) then
+			(self.m_FormatStream[1].color == self._defaultTextColor or self.m_FormatStream[1].color == self._fgColor) then
 			self.m_FormatStream[1].color = color
 		end
 
@@ -621,7 +621,7 @@ do
 			textStreamIndex = 1,
 			textClickable = false,
 		}
-		self.m_FormatStream = { stream }
+		self.m_FormatStream = {stream}
 
 		-- set the new text stream
 		self.m_TextStream = {}
@@ -1304,7 +1304,7 @@ do
 				flFadeStartTime = SysTime() + flSustain,
 				flFadeLength = flLength,
 				flFadeSustain = flSustain,
-				iOriginalAlpha = prevItem.color.a
+				iOriginalAlpha = prevItem.color.a,
 			}
 
 			streamItem.textStreamIndex = #self.m_TextStream + 1
@@ -1754,7 +1754,7 @@ do
 
 				self.__doubleclickwindow = nil
 
-				local selectSpot = { 0, 0 }
+				local selectSpot = {0, 0}
 				self:GotoWordLeft()
 				selectSpot[1] = self._cursorPos
 				self:GotoWordRight()

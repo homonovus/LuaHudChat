@@ -339,10 +339,10 @@ do -- getters/setters
 	function META:GetColor(key, default)
 		local colStr = self:GetString(key)
 
-		local r,g,b,a = 0,0,0,0
+		local r, g, b, a = 0, 0, 0, 0
 		if colStr then
 			-- parse r,g,b,a from colStr; a is optional and may be omitted but defaults to 0
-			r,g,b,a = colStr:match("^(%d+)%s+(%d+)%s+(%d+)%s*(%d*)$")
+			r, g, b, a = colStr:match("^(%d+)%s+(%d+)%s+(%d+)%s*(%d*)$")
 			r = tonumber(r) or 0
 			g = tonumber(g) or 0
 			b = tonumber(b) or 0
@@ -359,7 +359,7 @@ do -- getters/setters
 	function META:SetColor(key, value)
 		if not IsColor(value) then return false end
 
-		local r,g,b,a = value:Unpack()
+		local r, g, b, a = value:Unpack()
 		local index = self.keys_ord[key]
 		if index then
 			self.kv[index].Value = string.format("%d %d %d %d", r, g, b, a)
@@ -517,7 +517,7 @@ function META:tostring(_tabs)
 
 	local str = {
 		_tabs, "\"", self.name, "\"\n",
-		_tabs, "{\n"
+		_tabs, "{\n",
 	}
 
 	for k, v in self:Iter() do
