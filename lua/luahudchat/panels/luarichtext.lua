@@ -91,6 +91,7 @@ do
 	end
 
 	_G.LuaRichTextMatCache = _G.LuaRichTextMatCache or {}
+	_G.LuaRichTextAvatarCache = _G.LuaRichTextAvatarCache or {}
 
 	---@class LuaRichText: Panel
 	local PANEL = {}
@@ -822,17 +823,65 @@ do
 				local ch = self.m_TextStream[i]
 				if istable(ch) then
 					local x, y = surface.GetTextPos()
+					local w = ch.width
+					local cy = math.floor((self:GetLineHeight() / 2) - (w / 2))
 
-					local m = LuaRichTextMatCache[ch.texture]
-					if not m then
-						m = Material(ch.texture, ch.alias and "noclamp" or "noclamp smooth")
-						LuaRichTextMatCache[ch.texture] = m
+					if ch.texture:sub(1, 7) == "avatar:" then
+						local id = ch.texture:sub(8)
+						local av = LuaRichTextAvatarCache[id]
+						-- https://github.com/Metastruct/outfitter/blob/e9bad809b3dbf14cda16ac38153ad1baaaddbbd8/lua/outfitter/gui_about.lua#L48-L88
+						if not av then
+							---@class AvatarImage
+							av = vgui.Create("AvatarImage")
+							av:SetPaintedManually(true)
+							av:SetSize(1, 1)
+							av:ParentToHUD()
+							av:SetAlpha(0)
+							av:SetPos(ScrW() - 1, ScrH() - 1)
+							av:SetSteamID(id, 64)
+							av.Think = function(s)
+								if s.shouldhide then
+									if not s.hidden then
+										s.hidden = true
+										s:SetVisible(false)
+									end
+								else
+									s.shouldhide = true
+								end
+							end
+							av.shouldhide = false
+							LuaRichTextAvatarCache[id] = av
+						end
+
+						surface.SetTexture(0)
+						if av and av:IsValid() then
+							av.shouldhide = false
+							if av.hidden then
+								av.hidden = false
+								av:SetVisible(true)
+							end
+							av:SetPaintedManually(false)
+							av:PaintManual()
+							av:SetPaintedManually(true)
+						end
+
+						local r, g, b, a = surface.GetTextColor():Unpack()
+						surface.SetDrawColor(255, 255, 255, a)
+						surface.DrawTexturedRect(x, y + cy, w, w)
+						surface.SetDrawColor(r, g, b, a)
+						surface.DrawOutlinedRect(x, y + cy, w, w)
+					else
+						local mat = LuaRichTextMatCache[ch.texture]
+						if not mat then
+							mat = Material(ch.texture, ch.alias and "noclamp" or "noclamp smooth")
+							LuaRichTextMatCache[ch.texture] = mat
+						end
+
+						surface.SetMaterial(mat)
+						local a = surface.GetTextColor().a
+						surface.SetDrawColor(255, 255, 255, a)
+						surface.DrawTexturedRect(x, y + cy, w, w)
 					end
-					surface.SetMaterial(m)
-					local a = surface.GetTextColor().a
-					surface.SetDrawColor(255, 255, 255, a)
-					surface.DrawTexturedRect(x, y + math.floor((self:GetLineHeight() / 2) - (ch.width / 2)), ch.width,
-						ch.width)
 
 					x = x + ch.width
 					surface.SetTextPos(x, y)

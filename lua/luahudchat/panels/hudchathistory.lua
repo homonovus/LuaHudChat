@@ -3,6 +3,7 @@ local PANEL = {}
 local BaseClass = vgui.GetControlTable("LuaRichText")
 
 local text_clickable = GetConVar("hud_saytext_clickable")
+local show_avatars = CreateClientConVar("hud_saytext_avatars", "1", true, false, "Prepend avatars to players", 0, 1)
 
 -- https://github.com/Earu/EasyChat/blob/abf780df5f5897a00330d1f70aa55bc5a5cf281d/lua/easychat/client/vgui/richtext_legacy.lua#L19-L31
 function PANEL:InsertClickableTextStart(value)
@@ -43,7 +44,6 @@ function PANEL:Init()
     --self._IsHovered = self._IsHovered or self.IsHovered -- original
     --self.IsHovered = self.__IsHovered -- override
 end
-
 
 PANEL.m_NextThinkHover = 0
 function PANEL:Think()
@@ -115,7 +115,7 @@ function PANEL:ApplySchemeSettings()
         LuaHudChat.GetSchemeColor("RichText.SelectedBgColor"))
 
     self:SetFontInternal("ChatFont")
-    self:SetUnderlineFont("ChatFont")--self:SetUnderlineFont("ChatFont_Underline")
+    self:SetUnderlineFont("ChatFont") --self:SetUnderlineFont("ChatFont_Underline")
 
     self:SetBGColor(LuaHudChat.GetSchemeColor("RichText.BgColor"))
     self:SetFGColor(LuaHudChat.GetSchemeColor("RichText.TextColor"))
@@ -199,7 +199,7 @@ function PANEL:OnTextClicked(id)
         local ply = player.GetBySteamID64(sid64)
 
         local menu = DermaMenu(true, panel)
-        local x,y = panel:LocalToScreen(0, panel:GetTall())
+        local x, y = panel:LocalToScreen(0, panel:GetTall())
         menu:AddOption("Copy SteamID64", function()
             SetClipboardText(sid64)
         end)
@@ -214,7 +214,7 @@ function PANEL:OnTextClicked(id)
     elseif string.sub(id, 1, 6) == "Model:" then
         local modelPath = string.sub(id, 7)
         local menu = DermaMenu(true, panel)
-        local x,y = panel:LocalToScreen(0, panel:GetTall())
+        local x, y = panel:LocalToScreen(0, panel:GetTall())
         menu:AddOption("Copy Model", function()
             SetClipboardText(modelPath)
         end)
@@ -229,7 +229,7 @@ function PANEL:OnTextClicked(id)
 end
 
 function PANEL:AppendPlayerText(plyName, steamID64, nameColor, fadeTime)
-    local r,g,b = nameColor:Unpack()
+    local r, g, b = nameColor:Unpack()
     self:InsertColorChange(r, g, b, 255)
 
     local bIsPlayer = steamID64 and steamID64 ~= ""
@@ -238,7 +238,25 @@ function PANEL:AppendPlayerText(plyName, steamID64, nameColor, fadeTime)
     local name = plyName or "Console"
 
     if bAllowClickableText then
-        self:InsertClickableTextStart("Player:"..steamID64)
+        self:InsertClickableTextStart("Player:" .. steamID64)
+    end
+    if bIsPlayer and show_avatars:GetBool() then
+        self:InsertChar({
+            width = self:GetLineHeight(),
+            texture = "avatar:" .. steamID64,
+            alias = false,
+            text = "",
+        })
+
+        -- visual space with no extra text
+        surface.SetFont(self._font)
+        local sw = surface.GetTextSize(" ")
+        self:InsertChar({
+            width = sw,
+            texture = "vgui/null",
+            alias = false,
+            text = "",
+        })
     end
     self:AppendText(name)
     self:InsertFade(fadeTime, LuaHudChat._CHAT_HISTORY_IDLE_FADE_TIME)
