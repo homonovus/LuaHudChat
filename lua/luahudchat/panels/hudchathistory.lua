@@ -269,5 +269,46 @@ function PANEL:AppendPlayerText(plyName, steamID64, nameColor, fadeTime)
 	end
 end
 
+function PANEL:AppendText(text)
+	local EM = LuaHudChat.Emotes
+
+	local currentPos = 1
+	for _ = 1, utf8.len(text) do
+		local startPos, endPos = string.find(text, "(:[a-zA-Z0-9_~]+:)", currentPos)
+		if not startPos then
+			for char in next, EM.CharToName do
+				startPos, endPos = string.find(text, char, currentPos, false)
+				if startPos then break end
+			end
+		end
+		if not startPos then break end
+		BaseClass.AppendText(self, utf8.sub(text, currentPos, startPos - 1))
+
+
+		local emoteStr = utf8.sub(text, startPos, endPos)
+		local emoteName = EM.CharToName[emoteStr] or utf8.sub(emoteStr, 2, utf8.len(emoteStr) - 1)
+		local alias = EM.Aliases[emoteName]
+		if alias then
+			emoteName = alias
+		end
+		local emote = EM.Registered[emoteName]
+
+		if emote then
+			self:InsertChar({
+				width = emote.width or self:GetLineHeight(),
+				texture = emote.texture,
+				alias = emote.pixel or false,
+				text = emoteStr,
+			})
+		else
+			BaseClass.AppendText(self, emoteStr)
+		end
+
+		currentPos = endPos + 1
+	end
+
+	BaseClass.AppendText(self, utf8.sub(text, currentPos))
+end
+
 vgui.Register("LuaHudChatHistory", PANEL, "LuaRichText")
 --vgui.Register("LuaHudChatHistory", PANEL, "RichText")

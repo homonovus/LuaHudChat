@@ -676,6 +676,7 @@ do
 			if istable(ch) then
 				x = x + ch.width
 			else
+				---@cast ch string
 				surface.SetFont(self._font)
 				x = x + surface.GetTextSize(ch)
 			end
@@ -776,6 +777,8 @@ do
 		return i
 	end
 
+	local MATERIAL_HTTP = Material("vgui/spawnmenu/generating")
+	local TexturedRectUV = surface.DrawTexturedRectRawUV or surface.DrawTexturedRectUV
 	---Draws a string of characters in the panel
 	---@param iFirst integer Index of the first character to draw
 	---@param iLast integer Index of the last character to draw
@@ -865,22 +868,59 @@ do
 							av:SetPaintedManually(true)
 						end
 
-						local r, g, b, a = surface.GetTextColor():Unpack()
+						local r, g, b, a = renderState.textColor:Unpack()
 						surface.SetDrawColor(255, 255, 255, a)
 						surface.DrawTexturedRect(x, y + cy, w, w)
 						surface.SetDrawColor(r, g, b, a)
 						surface.DrawOutlinedRect(x, y + cy, w, w)
+					elseif ch.texture:find("^https?://") then
+						-- TODO: fetching
+
+						local mat = LuaRichTextMatCache[ch.texture]
+						if not mat then
+							local hash = util.SHA256(ch.texture)
+							local ext = string.GetExtensionFromFilename(ch.texture) or ".png"
+
+							mat = Material("../data/luahudchat/emotes/" .. hash .. ext, ch.alias and "" or "smooth")
+							LuaRichTextMatCache[ch.texture] = mat
+						end
+						local h = w
+
+						local mw, mh = mat:Width(), mat:Height()
+						local scale = mw / w
+						if mh ~= mw then
+							h = mh * scale
+							cy = math.floor((self:GetLineHeight() / 2) - (h / 2))
+						end
+
+						local a = renderState.textColor.a
+						surface.SetDrawColor(255, 255, 255, a)
+						if mat:IsError() then
+							surface.SetMaterial(MATERIAL_HTTP)
+							TexturedRectUV(x, y + cy, w, h, 0, 0, 0.4, 0.4)
+						else
+							surface.SetMaterial(mat)
+							surface.DrawTexturedRect(x, y + cy, w, h)
+						end
 					else
 						local mat = LuaRichTextMatCache[ch.texture]
 						if not mat then
-							mat = Material(ch.texture, ch.alias and "noclamp" or "noclamp smooth")
+							mat = Material(ch.texture, ch.alias and "" or "smooth")
 							LuaRichTextMatCache[ch.texture] = mat
+						end
+						local h = w
+
+						local mw, mh = mat:Width(), mat:Height()
+						local scale = mw / w
+						if mh ~= mw then
+							h = mh * scale
+							cy = math.floor((self:GetLineHeight() / 2) - (h / 2))
 						end
 
 						surface.SetMaterial(mat)
-						local a = surface.GetTextColor().a
+						local a = renderState.textColor.a
 						surface.SetDrawColor(255, 255, 255, a)
-						surface.DrawTexturedRect(x, y + cy, w, w)
+						surface.DrawTexturedRect(x, y + cy, w, h)
 					end
 
 					x = x + ch.width

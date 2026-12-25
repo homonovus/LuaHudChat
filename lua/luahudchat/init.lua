@@ -5,6 +5,7 @@ LuaHudChat = LuaHudChat or {}
 local text_clickable = CreateConVar("hud_saytext_clickable", "1", FCVAR_ARCHIVE,
 	"Allows portions of text in chat to be clicked")
 
+include("emotes/init.lua")
 include("panels/luarichtext.lua")
 include("panels/hudchathistory.lua")
 include("panels/hudchatfiltercheckbox.lua")
