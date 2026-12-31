@@ -304,7 +304,7 @@ hook.Add("OnPauseMenuShow", "LuaHudChat", function()
 end)
 
 -- hide default chatbox entirely
-hook.Remove("HUDShouldDraw", "LuaHudChat", function(name)
+hook.Add("HUDShouldDraw", "LuaHudChat", function(name)
 	if name == "CHudChat" and LuaChatPanel and LuaChatPanel:IsValid() then
 		return false
 	end
@@ -429,7 +429,7 @@ end
 --end)
 
 -- debug hooks
-local hooks = {
+--[[local hooks = {
 	"StartChat",
 	"ChatTextChanged",
 	"OnChatTab",
@@ -444,7 +444,7 @@ for i, name in next, hooks do
 	hook.Add(name, "test", function(...)
 		print("HOOK:", name, ...)
 	end)
-end
+end--]]
 
 gameevent.Listen("server_cvar")
 gameevent.Listen("player_changename")
