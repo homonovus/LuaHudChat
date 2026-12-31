@@ -273,20 +273,26 @@ function PANEL:AppendText(text)
 	local EM = LuaHudChat.Emotes
 
 	local currentPos = 1
-	for _ = 1, utf8.len(text) do
-		local startPos, endPos = string.find(text, "(:[a-zA-Z0-9_~]+:)", currentPos)
-		if not startPos then
-			for char in next, EM.CharToName do
-				startPos, endPos = string.find(text, char, currentPos, false)
-				if startPos then break end
+	local len = string.len(text)
+	while currentPos <= len do
+		local fStart, fEnd = string.find(text, "(:[a-zA-Z0-9_~]+:)", currentPos)
+		for char in next, EM.CharToName do
+			local cStart, cEnd = string.find(text, char, currentPos, false)
+			if cStart and (fStart == nil or cStart < fStart) then
+				fStart = cStart
+				fEnd = cEnd
+				break
 			end
 		end
-		if not startPos then break end
-		BaseClass.AppendText(self, utf8.sub(text, currentPos, startPos - 1))
 
+		if not fStart then break end
 
-		local emoteStr = utf8.sub(text, startPos, endPos)
-		local emoteName = EM.CharToName[emoteStr] or utf8.sub(emoteStr, 2, utf8.len(emoteStr) - 1)
+		if currentPos < fStart then
+			BaseClass.AppendText(self, string.sub(text, currentPos, fStart - 1))
+		end
+
+		local emoteStr = string.sub(text, fStart, fEnd)
+		local emoteName = EM.CharToName[emoteStr] or string.sub(emoteStr, 2, string.len(emoteStr) - 1)
 		local alias = EM.Aliases[emoteName]
 		if alias then
 			emoteName = alias
@@ -304,10 +310,12 @@ function PANEL:AppendText(text)
 			BaseClass.AppendText(self, emoteStr)
 		end
 
-		currentPos = endPos + 1
+		currentPos = fEnd + 1
 	end
 
-	BaseClass.AppendText(self, utf8.sub(text, currentPos))
+	if currentPos <= len then
+		BaseClass.AppendText(self, string.sub(text, currentPos))
+	end
 end
 
 vgui.Register("LuaHudChatHistory", PANEL, "LuaRichText")
