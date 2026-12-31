@@ -1675,7 +1675,7 @@ do
 
 		local previousValue = math.floor(scrollbar:GetScroll())
 		local bCurrentlyAtEnd = false
-		if previousValue == math.floor(scrollbar.CanvasSize) then
+		if previousValue == math.floor(scrollbar.CanvasSize) or previousValue == 0 and scrollbar.CanvasSize == 1 then
 			bCurrentlyAtEnd = true
 		end
 
