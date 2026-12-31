@@ -11,5 +11,6 @@ AddCSLuaFile("luahudchat/emotes/twemoji.lua")
 AddCSLuaFile("luahudchat/emotes/silk.lua")
 AddCSLuaFile("luahudchat/emotes/steam.lua")
 AddCSLuaFile("luahudchat/sh_istyping.lua")
+AddCSLuaFile("luahudchat/thirdparty/json.lua")
 
 include("luahudchat/sh_istyping.lua")

@@ -12,8 +12,8 @@ local _M = {
 	---@type table<string, true>
 	KnownNames = {},
 
-	---@type table<string, true>
-	KnownCategories = {},
+	---@type table<string, string[]>
+	Categories = {},
 
 	---@type table<string, string>
 	CategoryIcons = {},
@@ -61,11 +61,12 @@ function _M.AddEmote(name, data)
 		data.category = "Unsorted"
 		ErrorNoHaltWithStack(string.format("Emote %q is missing a category, please consider setting one.", name))
 	end
-	if not _M.KnownCategories[data.category] then
-		_M.KnownCategories[data.category] = true
+	if not _M.Categories[data.category] then
+		_M.Categories[data.category] = {}
 	end
 
 	_M.Registered[name] = data
+	table.insert(_M.Categories[data.category], name)
 
 	if data.aliases then
 		for _, a in ipairs(data.aliases) do

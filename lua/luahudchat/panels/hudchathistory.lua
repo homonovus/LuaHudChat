@@ -287,12 +287,14 @@ function PANEL:AppendText(text)
 
 		if not fStart then break end
 
+		if string.sub(text, fStart - 7, fStart - 2) == "STEAM_" then break end
+
 		if currentPos < fStart then
 			BaseClass.AppendText(self, string.sub(text, currentPos, fStart - 1))
 		end
 
 		local emoteStr = string.sub(text, fStart, fEnd)
-		local emoteName = EM.CharToName[emoteStr] or string.sub(emoteStr, 2, string.len(emoteStr) - 1)
+		local emoteName = EM.CharToName[emoteStr] or string.sub(emoteStr, 2, -2)
 		local alias = EM.Aliases[emoteName]
 		if alias then
 			emoteName = alias
